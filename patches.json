@@ -1,8 +1,5 @@
 {
     "patches": {
-        "antecedent/patchwork": {
-            "Retain delegated directory wrappers (temporary; see #82)": "vendor/uams-web/patches-patchwork/patches/patchwork-directory-wrapper.patch"
-        },
         "pestphp/pest-plugin-mutate": {
             "Launch each mutant child process so a run cannot score every mutant killed without executing one (temporary; see #2322)": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-mutant-process-launch.patch",
             "Stop three silent @pest-mutate-ignore parsing defects suppressing nothing or the wrong set (temporary; see #2327)": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-annotation-parsing.patch",

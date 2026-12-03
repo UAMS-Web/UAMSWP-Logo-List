@@ -11,19 +11,16 @@ all tooling and patches through the existing `.gitattributes` keep-list.
 
 ## Patchwork directory delegation
 
-`patchwork-directory-wrapper.patch` repairs Patchwork 2.2.4 when it delegates
-directory operations to another file stream wrapper. Retain that wrapper object
-for subsequent reads and closes, rather than retaining its boolean open result.
-Native directory operations still retain their native resource.
+Patchwork 2.2.6 ships the upstream fix for delegated directory operations
+(antecedent/patchwork#233 and #235): a directory opened through another file
+stream wrapper retains that wrapper object for subsequent reads and closes. No
+patch is applied to Patchwork any more, and `patches.json` registers none for it.
 
-The file is carried by the development dependency
+The development dependency
 [`uams-web/patches-patchwork`](https://github.com/UAMS-Web/patches-patchwork), read
-through the `vcs` entry in `composer.json`'s `repositories`, and `patches.json`
-registers it at `vendor/uams-web/patches-patchwork/patches/`. A change to the
-patch is made in that package and arrives here through a version bump, then
-`composer patches-relock` and `composer patches-repatch`: bumping the package alone
-does not repatch Patchwork. When it retires, remove the package from `require-dev`
-and its `repositories` entry.
+through the `vcs` entry in `composer.json`'s `repositories`, now carries no patch
+and only pins `antecedent/patchwork` to `2.2.6`. Removing the package from
+`require-dev`, and its `repositories` entry, is a separate change.
 
 ## Isolated mutation processes and missing test reports
 
