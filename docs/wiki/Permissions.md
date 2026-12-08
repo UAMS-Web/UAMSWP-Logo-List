@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 The plugin gives Logo List Items and their two taxonomies their own capabilities, so access can be granted separately from posts and pages. On every request it adds all of them to the **Administrator** and **Editor** roles. Other roles get none of them unless a role editor grants them.
 
 ## Capabilities

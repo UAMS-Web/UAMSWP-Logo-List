@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 Each organization a logo list can show is one **Logo List Item**. This guide creates one with every field filled in.
 
 ## Steps

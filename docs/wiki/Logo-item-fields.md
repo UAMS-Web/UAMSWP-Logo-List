@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 A **Logo List Item** (post type `logo-list-item`) is one organization a logo list can show. Its fields are the ACF field group *Logo List Items*, loaded from the plugin's `assets/json/acf-json/` folder. The post type supports a title, an author, revisions, custom fields and page attributes (for menu order), and is available in the REST API at `logo_list_item`.
 
 ## Fields
