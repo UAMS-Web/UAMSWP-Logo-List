@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 By the end of this page you will have a page that shows a grid of organization logos, with a heading and a short description above it.
 
 It assumes the plugin and the plugins it requires are installed and active (see [Installation (README)](https://github.com/UAMS-Web/UAMSWP-Logo-List#requirements-and-installation)), and that you are signed in as an administrator or an editor (see [Permissions](Permissions.md)).

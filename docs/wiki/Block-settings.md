@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 The **UAMS Logo List** block (`acf/logo-list`, in the editor's **Text** category under the keywords `uams`, `logos`, `organizations`, `images` and `graphics`) shows a section of organization logos. Its settings are an ACF field group, *Block: UAMS Logo List*, in three accordions. The block also supports an HTML anchor and the editor's **Additional CSS class(es)** setting.
 
 The section renders only when at least one category is chosen and at least one published item matches. Otherwise the published page shows nothing, and the editor shows a placeholder saying what is missing.

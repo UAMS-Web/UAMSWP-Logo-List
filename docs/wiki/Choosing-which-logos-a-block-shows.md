@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 A block shows the published Logo List Items that match its categories and, optionally, its labels, in the order and number its settings give. This guide covers each of those settings.
 
 ## Steps

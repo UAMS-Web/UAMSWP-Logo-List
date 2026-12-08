@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 UAMSWP Logo List is developed in [UAMS-Web/UAMSWP-Logo-List](https://github.com/UAMS-Web/UAMSWP-Logo-List) by UAMS Web Services. The [README](https://github.com/UAMS-Web/UAMSWP-Logo-List#readme) keeps the development notes: the tests, the checks to run before a push, and the remote CI.
 
 ## Reporting a problem

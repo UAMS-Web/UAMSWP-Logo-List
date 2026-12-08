@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v2.0.2.
-
 - [The block says to choose at least one category](#the-block-says-to-choose-at-least-one-category)
 - [The block says no published logos match](#the-block-says-no-published-logos-match)
 - [The block shows in the editor but not on the published page](#the-block-shows-in-the-editor-but-not-on-the-published-page)
