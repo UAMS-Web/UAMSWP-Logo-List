@@ -17,16 +17,15 @@ stream wrapper retains that wrapper object for subsequent reads and closes. No
 patch is applied to Patchwork any more, and `patches.json` registers none for it.
 
 The development dependency
-[`uams-web/patches-patchwork`](https://github.com/UAMS-Web/patches-patchwork), read
-through the `vcs` entry in `composer.json`'s `repositories`, now carries no patch
-and only pins `antecedent/patchwork` to `2.2.6`. Removing the package from
-`require-dev`, and its `repositories` entry, is a separate change.
+[`uams-web/patches-antecedent-patchwork`](https://github.com/UAMS-Web/patches-antecedent-patchwork),
+resolved from Packagist, now carries no patch and only pins `antecedent/patchwork`
+to `2.2.6`. Removing the package from `require-dev` is a separate change.
 
 ## Isolated mutation processes and missing test reports
 
 The repairs to Pest Mutate 5.0.2 come from the development dependency
 [`uams-web/patches-pest-plugin-mutate`](https://github.com/UAMS-Web/patches-pest-plugin-mutate),
-read through the `vcs` entry in `composer.json`'s `repositories`. The package applies
+resolved from Packagist. The package applies
 its patches as an ordered set (a later patch is cut against the output of the
 earlier ones), so `patches.json` registers every one of them at
 `vendor/uams-web/patches-pest-plugin-mutate/patches/`, in the package's order. The
