@@ -77,7 +77,7 @@ final class LogoStartupTest extends TestCase
         $root = dirname(__DIR__, 2);
         when('plugin_dir_path')->justReturn($root.'/');
         when('plugin_dir_url')->justReturn('https://example.test/logo-list/');
-        expect('get_file_data')->once()->with($root.'/uamswp-logo-list.php', ['version' => 'Version'])
+        expect('get_file_data')->once()->with(realpath($root.'/uamswp-logo-list.php'), ['version' => 'Version'])
             ->andReturn(['version' => '7.3.9']);
 
         // Include the actual entry point, including its dependency configuration.

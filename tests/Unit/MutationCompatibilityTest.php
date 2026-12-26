@@ -95,7 +95,7 @@ it('validates subprocess reports and cleans them on every exit path', function (
     $root = dirname(__DIR__, 2);
     $marker = tempnam(sys_get_temp_dir(), 'logo-report-marker-');
     expect($marker)->not->toBeFalse();
-    $source = $root.'/tests/Fixtures/MutationProbe.php';
+    $source = (string) realpath($root.'/tests/Fixtures/MutationProbe.php');
     $test = new MutationTest(new Mutation(
         new SplFileInfo($source, '', ''),
         'report-control',
