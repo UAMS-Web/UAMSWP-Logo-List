@@ -1,6 +1,6 @@
 {
   "name": "uamswp-logo-list",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Logo list plugin for uams.edu & uamshealth.com",
   "homepage": "https://github.com/UAMS-Web/UAMSWP-Logo-List#readme",
   "bugs": {
@@ -43,6 +43,9 @@
       "source-map-resolve": {
         "atob": "^2.1.2"
       }
+    },
+    "css-select": {
+      "domutils": "^4.1.0"
     }
   },
   "resolutions": {
