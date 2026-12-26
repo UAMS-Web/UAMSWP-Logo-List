@@ -192,6 +192,6 @@ final class LogoPluginTest extends IntegrationTestCase
         self::assertTrue($instance->has_notices);
         self::assertTrue($instance->dismissable);
         self::assertFalse($instance->is_automatic);
-        self::assertStringContainsString('Install each by hand', $instance->message);
+        self::assertStringContainsString('install them by hand', $instance->message);
     }
 }

@@ -136,9 +136,9 @@ final class LogoStartupTest extends TestCase
             'dismissable' => true,
             'dismiss_msg' => '',
             'is_automatic' => false,
-            'message' => '<p>This screen cannot install Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Install each by hand, then activate it on the Plugins screen. Each name below links to where to get it. The Mask Field folder must be named acf-maskfield.</p>',
+            'message' => '<p>This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate and update them on the Plugins screen.</p>',
         ]);
-        when('esc_html__')->returnArg();
+        when('__')->returnArg();
 
         // Run the configuration callback without installing any declared package.
         require $root.'/required-plugins.php';
@@ -175,7 +175,8 @@ final class LogoStartupTest extends TestCase
 
         foreach (['advanced-custom-fields-pro', 'acf-maskfield'] as $slug) {
             $answer = uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) ['slug' => $slug]);
-            self::assertEquals((object) ['slug' => $slug], $answer);
+            self::assertSame($slug, $answer->slug);
+            self::assertSame(uamswp_logo_manual_plugins()[$slug], $answer->name);
         }
 
         $earlier = (object) ['download_link' => 'https://example.test/plugin.zip'];
@@ -190,6 +191,53 @@ final class LogoStartupTest extends TestCase
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
         unset($_GET['page']);
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
+    }
+
+    /**
+     * Label the Source column for those plugins and no other row.
+     */
+    public function test_hand_installed_plugins_are_labeled_in_the_source_column(): void
+    {
+        $this->loadRequiredPlugins();
+        self::assertSame(10, has_filter('tgmpa_table_data_item', 'uamswp_logo_label_manual_plugin_source'));
+        when('esc_html__')->returnArg();
+
+        foreach (['advanced-custom-fields-pro', 'acf-maskfield'] as $slug) {
+            $item = uamswp_logo_label_manual_plugin_source(['slug' => $slug, 'source' => 'WordPress Repository']);
+            self::assertSame(['slug' => $slug, 'source' => 'Installed by hand'], $item);
+        }
+
+        $other = ['slug' => 'acf-extended', 'source' => 'WordPress Repository'];
+        self::assertSame($other, uamswp_logo_label_manual_plugin_source($other));
+        self::assertSame(['source' => 'x'], uamswp_logo_label_manual_plugin_source(['source' => 'x']));
+    }
+
+    /**
+     * Drop hand-installed plugins from bulk installs and updates only.
+     */
+    public function test_hand_installed_plugins_leave_bulk_installs_and_updates(): void
+    {
+        $this->loadRequiredPlugins();
+        self::assertSame(10, has_action('admin_init', 'uamswp_logo_drop_manual_plugins_from_bulk_actions'));
+        $all = ['advanced-custom-fields-pro', 'acf-extended', 'acf-maskfield'];
+        $run = function (string $page, array $post) use ($all): mixed {
+            $_GET['page'] = $page;
+            $_POST = $post + ['plugin' => $all];
+            uamswp_logo_drop_manual_plugins_from_bulk_actions();
+
+            return $_POST['plugin'];
+        };
+
+        self::assertSame(['acf-extended'], $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-install']));
+        self::assertSame(['acf-extended'], $run('tgmpa-install-plugins', ['action' => '-1', 'action2' => 'tgmpa-bulk-update']));
+        self::assertSame($all, $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-activate']));
+        self::assertSame($all, $run('tgmpa-install-plugins', []));
+        self::assertSame($all, $run('plugins', ['action' => 'tgmpa-bulk-install']));
+        self::assertSame('acf-maskfield', $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-install', 'plugin' => 'acf-maskfield']));
+
+        $_POST = ['action' => 'tgmpa-bulk-install'];
+        uamswp_logo_drop_manual_plugins_from_bulk_actions();
+        self::assertArrayNotHasKey('plugin', $_POST);
     }
 
     /**

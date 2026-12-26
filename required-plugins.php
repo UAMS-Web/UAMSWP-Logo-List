@@ -39,18 +39,66 @@ add_action('tgmpa_register', 'uamswp_logo_register_required_plugins');
 add_filter('tgmpa_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links', 10, 2);
 add_filter('tgmpa_network_admin_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links', 10, 2);
 add_filter('plugins_api', 'uamswp_logo_manual_plugin_information', 20, 3);
+add_filter('tgmpa_table_data_item', 'uamswp_logo_label_manual_plugin_source');
+add_action('admin_init', 'uamswp_logo_drop_manual_plugins_from_bulk_actions');
 
 /**
- * The required plugins that no download source exists for.
+ * The required plugins that no download source exists for, by slug.
  *
  * ACF PRO is commercial and Mask Field is not on wordpress.org, so an
  * administrator installs both by hand.
  *
- * @return list<string>
+ * @return array<string, string>
  */
-function uamswp_logo_manual_plugin_slugs(): array
+function uamswp_logo_manual_plugins(): array
 {
-    return ['advanced-custom-fields-pro', 'acf-maskfield'];
+    return [
+        'advanced-custom-fields-pro' => 'Advanced Custom Fields PRO',
+        'acf-maskfield' => 'Advanced Custom Fields: Mask Field',
+    ];
+}
+
+/**
+ * Say in the Source column that those plugins are installed by hand.
+ *
+ * @param  array<string, mixed>  $item  The row's table data.
+ * @return array<string, mixed>
+ */
+function uamswp_logo_label_manual_plugin_source(array $item): array
+{
+    $slug = $item['slug'] ?? null;
+
+    if (is_string($slug) && array_key_exists($slug, uamswp_logo_manual_plugins())) {
+        $item['source'] = esc_html__('Installed by hand', 'uamswp');
+    }
+
+    return $item;
+}
+
+/**
+ * Leave those plugins out of a bulk install or update.
+ *
+ * The installer would skip them, having no package, and still report that all
+ * installations completed.
+ */
+function uamswp_logo_drop_manual_plugins_from_bulk_actions(): void
+{
+    $selected = $_POST['plugin'] ?? null;
+
+    if (($_GET['page'] ?? null) !== 'tgmpa-install-plugins' || ! is_array($selected)) {
+        return;
+    }
+
+    $actions = [$_POST['action'] ?? null, $_POST['action2'] ?? null];
+
+    if (! in_array('tgmpa-bulk-install', $actions, true) && ! in_array('tgmpa-bulk-update', $actions, true)) {
+        return;
+    }
+
+    $_POST['plugin'] = array_values(array_filter(
+        $selected,
+        static fn (mixed $slug): bool => ! is_string($slug) || ! array_key_exists($slug, uamswp_logo_manual_plugins()),
+    ));
 }
 
 /**
@@ -62,7 +110,7 @@ function uamswp_logo_manual_plugin_slugs(): array
  */
 function uamswp_logo_remove_manual_plugin_links(array $links, string $slug): array
 {
-    if (in_array($slug, uamswp_logo_manual_plugin_slugs(), true)) {
+    if (array_key_exists($slug, uamswp_logo_manual_plugins())) {
         unset($links['install'], $links['update']);
     }
 
@@ -74,8 +122,8 @@ function uamswp_logo_remove_manual_plugin_links(array $links, string $slug): arr
  *
  * TGM Plugin Activation asks wordpress.org about any plugin with no `source`
  * and ends the request when the answer is an error, which it is for a plugin
- * that is not listed there (a bulk install, or an update check). The answer
- * here has no download link, so the installer skips the plugin. It applies
+ * that is not listed there (an update check, for one). The answer here has no
+ * download link. It applies
  * only on the Install Plugins screen, and only when nothing else has answered.
  *
  * @param  mixed  $result  The answer so far, `false` when there is none.
@@ -91,11 +139,13 @@ function uamswp_logo_manual_plugin_information(mixed $result, mixed $action = ''
 
     $slug = is_object($args) ? ($args->slug ?? null) : null;
 
-    if (! in_array($slug, uamswp_logo_manual_plugin_slugs(), true)) {
+    $name = is_string($slug) ? (uamswp_logo_manual_plugins()[$slug] ?? null) : null;
+
+    if ($name === null) {
         return $result;
     }
 
-    return (object) ['slug' => $slug];
+    return (object) ['name' => $name, 'slug' => $slug];
 }
 
 /**
@@ -190,7 +240,7 @@ function uamswp_logo_register_required_plugins(): void
         'dismiss_msg' => '',                      // If 'dismissable' is false, this message will be output at top of nag.
         'is_automatic' => false,                   // Automatically activate plugins after installation or not.
         // Message to output right before the plugins table.
-        'message' => '<p>'.esc_html__('This screen cannot install Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Install each by hand, then activate it on the Plugins screen. Each name below links to where to get it. The Mask Field folder must be named acf-maskfield.', 'uamswp').'</p>',
+        'message' => '<p>'.__('This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate and update them on the Plugins screen.', 'uamswp').'</p>',
 
         /*
         'strings'      => array(
