@@ -89,16 +89,19 @@ function uamswp_logo_drop_manual_plugins_from_bulk_actions(): void
         return;
     }
 
-    $actions = [$_POST['action'] ?? null, $_POST['action2'] ?? null];
-
-    if (! in_array('tgmpa-bulk-install', $actions, true) && ! in_array('tgmpa-bulk-update', $actions, true)) {
+    // WordPress reads `action` alone, so the bottom dropdown decides nothing.
+    if (! in_array($_POST['action'] ?? null, ['tgmpa-bulk-install', 'tgmpa-bulk-update'], true)) {
         return;
     }
 
-    $_POST['plugin'] = array_values(array_filter(
+    $kept = array_values(array_filter(
         $selected,
         static fn (mixed $slug): bool => ! is_string($slug) || ! array_key_exists($slug, uamswp_logo_manual_plugins()),
     ));
+
+    // An empty list reads as "nothing was selected"; a blank entry, which no
+    // plugin matches, reads as "nothing is available".
+    $_POST['plugin'] = $kept === [] ? [''] : $kept;
 }
 
 /**
@@ -240,7 +243,7 @@ function uamswp_logo_register_required_plugins(): void
         'dismiss_msg' => '',                      // If 'dismissable' is false, this message will be output at top of nag.
         'is_automatic' => false,                   // Automatically activate plugins after installation or not.
         // Message to output right before the plugins table.
-        'message' => '<p>'.__('This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate and update them on the Plugins screen.', 'uamswp').'</p>',
+        'message' => '<p>'.__('This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate them on the Plugins screen. ACF PRO updates there; update Mask Field by replacing its folder.', 'uamswp').'</p>',
 
         /*
         'strings'      => array(

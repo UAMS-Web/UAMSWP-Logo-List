@@ -137,7 +137,7 @@ final class LogoStartupTest extends TestCase
             'dismissable' => true,
             'dismiss_msg' => '',
             'is_automatic' => false,
-            'message' => '<p>This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate and update them on the Plugins screen.</p>',
+            'message' => '<p>This screen cannot install or update Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Get <a href="https://www.advancedcustomfields.com/pro/">ACF PRO</a> and <a href="https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield">Mask Field</a> (in a folder named acf-maskfield) and install them by hand, then activate them on the Plugins screen. ACF PRO updates there; update Mask Field by replacing its folder.</p>',
         ]);
         when('__')->returnArg();
 
@@ -242,11 +242,13 @@ final class LogoStartupTest extends TestCase
         };
 
         self::assertSame(['acf-extended'], $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-install']));
-        self::assertSame(['acf-extended'], $run('tgmpa-install-plugins', ['action' => '-1', 'action2' => 'tgmpa-bulk-update']));
+        self::assertSame(['acf-extended'], $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-update']));
+        self::assertSame($all, $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-activate', 'action2' => 'tgmpa-bulk-install']));
         self::assertSame($all, $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-activate']));
         self::assertSame($all, $run('tgmpa-install-plugins', []));
         self::assertSame($all, $run('plugins', ['action' => 'tgmpa-bulk-install']));
         self::assertSame('acf-maskfield', $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-install', 'plugin' => 'acf-maskfield']));
+        self::assertSame([''], $run('tgmpa-install-plugins', ['action' => 'tgmpa-bulk-install', 'plugin' => ['acf-maskfield']]));
 
         $_POST = ['action' => 'tgmpa-bulk-install'];
         uamswp_logo_drop_manual_plugins_from_bulk_actions();
