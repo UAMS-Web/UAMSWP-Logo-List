@@ -43,6 +43,9 @@
       "source-map-resolve": {
         "atob": "^2.1.2"
       }
+    },
+    "css-select": {
+      "domutils": "^4.1.0"
     }
   },
   "resolutions": {
