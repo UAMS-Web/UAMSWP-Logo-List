@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UamswpLogoList\Tests\Unit;
 
+use Brain\Monkey\Filters;
 use Mockery;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -185,12 +186,24 @@ final class LogoStartupTest extends TestCase
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) ['slug' => 'acf-extended']));
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) []));
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', ['slug' => 'acf-maskfield']));
-        self::assertFalse(uamswp_logo_manual_plugin_information(false));
 
         $_GET['page'] = 'plugins';
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
         unset($_GET['page']);
         self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
+    }
+
+    /**
+     * Pin how many arguments WordPress passes to each filter.
+     */
+    public function test_filters_register_with_the_arguments_they_read(): void
+    {
+        $links = 'uamswp_logo_remove_manual_plugin_links';
+        Filters\expectAdded('tgmpa_plugin_action_links')->once()->with($links, 10, 2);
+        Filters\expectAdded('tgmpa_network_admin_plugin_action_links')->once()->with($links, 10, 2);
+        Filters\expectAdded('plugins_api')->once()->with('uamswp_logo_manual_plugin_information', 20, 3);
+
+        $this->loadRequiredPlugins();
     }
 
     /**

@@ -130,7 +130,7 @@ function uamswp_logo_remove_manual_plugin_links(array $links, string $slug): arr
  * @param  mixed  $action  The Plugins API action.
  * @param  mixed  $args  The Plugins API arguments.
  */
-function uamswp_logo_manual_plugin_information(mixed $result, mixed $action = '', mixed $args = null): mixed
+function uamswp_logo_manual_plugin_information(mixed $result, mixed $action, mixed $args): mixed
 {
     // Leave every other screen, action and earlier answer alone.
     if ($result !== false || $action !== 'plugin_information' || ($_GET['page'] ?? null) !== 'tgmpa-install-plugins') {
