@@ -112,14 +112,14 @@ final class LogoStartupTest extends TestCase
             [
                 'name' => 'Advanced Custom Fields PRO',
                 'slug' => 'advanced-custom-fields-pro',
-                'source' => $root.'/plugins/advanced-custom-fields-pro.zip',
                 'required' => true,
+                'external_url' => 'https://www.advancedcustomfields.com/pro/',
             ],
             [
                 'name' => 'Advanced Custom Fields: Mask Field',
                 'slug' => 'acf-maskfield',
-                'source' => $root.'/plugins/acf-maskfield.zip',
                 'required' => true,
+                'external_url' => 'https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield',
             ],
             [
                 'name' => 'Advanced Custom Fields: Extended',
@@ -136,12 +136,68 @@ final class LogoStartupTest extends TestCase
             'dismissable' => true,
             'dismiss_msg' => '',
             'is_automatic' => false,
-            'message' => '',
+            'message' => '<p>This screen cannot install Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Install each by hand, then activate it on the Plugins screen. Each name below links to where to get it. The Mask Field folder must be named acf-maskfield.</p>',
         ]);
+        when('esc_html__')->returnArg();
 
         // Run the configuration callback without installing any declared package.
         require $root.'/required-plugins.php';
         self::assertSame(10, has_action('tgmpa_register', 'uamswp_logo_register_required_plugins'));
         uamswp_logo_register_required_plugins();
+    }
+
+    /**
+     * Offer no install or update link for a plugin that has no download source.
+     */
+    public function test_hand_installed_plugins_have_no_install_or_update_link(): void
+    {
+        $this->loadRequiredPlugins();
+        self::assertSame(10, has_filter('tgmpa_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links'));
+        self::assertSame(10, has_filter('tgmpa_network_admin_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links'));
+        $links = ['install' => 'i', 'update' => 'u', 'activate' => 'a'];
+
+        foreach (['advanced-custom-fields-pro', 'acf-maskfield'] as $slug) {
+            self::assertSame(['activate' => 'a'], uamswp_logo_remove_manual_plugin_links($links, $slug));
+        }
+
+        self::assertSame($links, uamswp_logo_remove_manual_plugin_links($links, 'acf-extended'));
+    }
+
+    /**
+     * Answer the installer's lookup only on its screen, and only when unanswered.
+     */
+    public function test_hand_installed_plugins_answer_the_installer_lookup(): void
+    {
+        $this->loadRequiredPlugins();
+        self::assertSame(20, has_filter('plugins_api', 'uamswp_logo_manual_plugin_information'));
+        $args = (object) ['slug' => 'acf-maskfield'];
+        $_GET['page'] = 'tgmpa-install-plugins';
+
+        foreach (['advanced-custom-fields-pro', 'acf-maskfield'] as $slug) {
+            $answer = uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) ['slug' => $slug]);
+            self::assertEquals((object) ['slug' => $slug], $answer);
+        }
+
+        $earlier = (object) ['download_link' => 'https://example.test/plugin.zip'];
+        self::assertSame($earlier, uamswp_logo_manual_plugin_information($earlier, 'plugin_information', $args));
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'query_plugins', $args));
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) ['slug' => 'acf-extended']));
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', (object) []));
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', ['slug' => 'acf-maskfield']));
+        self::assertFalse(uamswp_logo_manual_plugin_information(false));
+
+        $_GET['page'] = 'plugins';
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
+        unset($_GET['page']);
+        self::assertFalse(uamswp_logo_manual_plugin_information(false, 'plugin_information', $args));
+    }
+
+    /**
+     * Load the dependency configuration with only TGMPA's parent class supplied.
+     */
+    private function loadRequiredPlugins(): void
+    {
+        require __DIR__.'/../Support/WordPressListTable.php';
+        require dirname(__DIR__, 2).'/required-plugins.php';
     }
 }

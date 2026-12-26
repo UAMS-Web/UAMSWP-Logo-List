@@ -172,10 +172,10 @@ final class LogoPluginTest extends IntegrationTestCase
         do_action('tgmpa_register');
         $instance = TGM_Plugin_Activation::get_instance();
 
-        // Check required packages and distinguish bundled from repository sources.
+        // Check required packages, none of which names a bundled zip.
         foreach ([
-            'advanced-custom-fields-pro' => ['Advanced Custom Fields PRO', UAMS_LOGO_PATH.'plugins/advanced-custom-fields-pro.zip'],
-            'acf-maskfield' => ['Advanced Custom Fields: Mask Field', UAMS_LOGO_PATH.'plugins/acf-maskfield.zip'],
+            'advanced-custom-fields-pro' => ['Advanced Custom Fields PRO', 'repo'],
+            'acf-maskfield' => ['Advanced Custom Fields: Mask Field', 'repo'],
             'acf-extended' => ['Advanced Custom Fields: Extended', 'repo'],
         ] as $slug => [$name, $source]) {
             self::assertArrayHasKey($slug, $instance->plugins);
@@ -192,6 +192,6 @@ final class LogoPluginTest extends IntegrationTestCase
         self::assertTrue($instance->has_notices);
         self::assertTrue($instance->dismissable);
         self::assertFalse($instance->is_automatic);
-        self::assertSame('', $instance->message);
+        self::assertStringContainsString('Install each by hand', $instance->message);
     }
 }

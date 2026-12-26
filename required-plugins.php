@@ -36,6 +36,67 @@ declare(strict_types=1);
 require_once __DIR__.'/tgm/class-tgm-plugin-activation.php';
 
 add_action('tgmpa_register', 'uamswp_logo_register_required_plugins');
+add_filter('tgmpa_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links', 10, 2);
+add_filter('tgmpa_network_admin_plugin_action_links', 'uamswp_logo_remove_manual_plugin_links', 10, 2);
+add_filter('plugins_api', 'uamswp_logo_manual_plugin_information', 20, 3);
+
+/**
+ * The required plugins that no download source exists for.
+ *
+ * ACF PRO is commercial and Mask Field is not on wordpress.org, so an
+ * administrator installs both by hand.
+ *
+ * @return list<string>
+ */
+function uamswp_logo_manual_plugin_slugs(): array
+{
+    return ['advanced-custom-fields-pro', 'acf-maskfield'];
+}
+
+/**
+ * Remove the install and update links, which cannot work, from those plugins.
+ *
+ * @param  array<string, string>  $links  The row's action links, keyed by action.
+ * @param  string  $slug  The row's plugin slug.
+ * @return array<string, string>
+ */
+function uamswp_logo_remove_manual_plugin_links(array $links, string $slug): array
+{
+    if (in_array($slug, uamswp_logo_manual_plugin_slugs(), true)) {
+        unset($links['install'], $links['update']);
+    }
+
+    return $links;
+}
+
+/**
+ * Answer the installer's wordpress.org lookup for those plugins.
+ *
+ * TGM Plugin Activation asks wordpress.org about any plugin with no `source`
+ * and ends the request when the answer is an error, which it is for a plugin
+ * that is not listed there (a bulk install, or an update check). The answer
+ * here has no download link, so the installer skips the plugin. It applies
+ * only on the Install Plugins screen, and only when nothing else has answered.
+ *
+ * @param  mixed  $result  The answer so far, `false` when there is none.
+ * @param  mixed  $action  The Plugins API action.
+ * @param  mixed  $args  The Plugins API arguments.
+ */
+function uamswp_logo_manual_plugin_information(mixed $result, mixed $action = '', mixed $args = null): mixed
+{
+    // Leave every other screen, action and earlier answer alone.
+    if ($result !== false || $action !== 'plugin_information' || ($_GET['page'] ?? null) !== 'tgmpa-install-plugins') {
+        return $result;
+    }
+
+    $slug = is_object($args) ? ($args->slug ?? null) : null;
+
+    if (! in_array($slug, uamswp_logo_manual_plugin_slugs(), true)) {
+        return $result;
+    }
+
+    return (object) ['slug' => $slug];
+}
 
 /**
  * Register the required plugins for this theme.
@@ -91,14 +152,14 @@ function uamswp_logo_register_required_plugins(): void
         [
             'name' => 'Advanced Custom Fields PRO', // The plugin name.
             'slug' => 'advanced-custom-fields-pro', // The plugin slug (typically the folder name).
-            'source' => __DIR__.'/plugins/advanced-custom-fields-pro.zip', // The plugin source.
             'required' => true, // If false, the plugin is only 'recommended' instead of required.
+            'external_url' => 'https://www.advancedcustomfields.com/pro/', // Where to get it: installed by hand.
         ],
         [
             'name' => 'Advanced Custom Fields: Mask Field', // The plugin name.
             'slug' => 'acf-maskfield', // The plugin slug (typically the folder name).
-            'source' => __DIR__.'/plugins/acf-maskfield.zip', // The plugin source.
             'required' => true, // If false, the plugin is only 'recommended' instead of required.
+            'external_url' => 'https://github.com/UAMS-Web/UAMSWP-ACF-Maskfield', // Where to get it: installed by hand.
         ],
 
         [
@@ -128,7 +189,8 @@ function uamswp_logo_register_required_plugins(): void
         'dismissable' => true,                    // If false, a user cannot dismiss the nag message.
         'dismiss_msg' => '',                      // If 'dismissable' is false, this message will be output at top of nag.
         'is_automatic' => false,                   // Automatically activate plugins after installation or not.
-        'message' => '',                      // Message to output right before the plugins table.
+        // Message to output right before the plugins table.
+        'message' => '<p>'.esc_html__('This screen cannot install Advanced Custom Fields PRO or Advanced Custom Fields: Mask Field. Install each by hand, then activate it on the Plugins screen. Each name below links to where to get it. The Mask Field folder must be named acf-maskfield.', 'uamswp').'</p>',
 
         /*
         'strings'      => array(
