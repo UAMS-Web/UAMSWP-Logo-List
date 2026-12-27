@@ -32,18 +32,23 @@ earlier ones), so `patches.json` registers every one of them at
 package's [`README.md`](https://github.com/UAMS-Web/patches-pest-plugin-mutate/blob/main/README.md)
 lists its patches. A change arrives through a version bump, then
 `composer patches-relock` and `composer patches-repatch`. The repair this repository
-added is the package's `pest-plugin-mutate-isolated-processes.patch`, described below;
-the rest are the package's other repairs.
+added is two of the package's patches since its 1.6.0, described below:
+`pest-plugin-mutate-isolated-process-activation.patch` and
+`pest-plugin-mutate-no-test-check.patch`. The rest are the package's other repairs.
 
-`pest-plugin-mutate-isolated-processes.patch` repairs Pest Mutate 5.0.2. Activate mutation
+`pest-plugin-mutate-isolated-process-activation.patch` repairs Pest Mutate 5.0.2. Activate mutation
 source replacement through a package-owned Composer autoload file, which runs in
-both Pest and PHPUnit's isolated children. Remove the duplicate Pest-kernel boot
-activation. The root `autoload-dev.files` entry is necessary because modifying a
+both Pest and PHPUnit's isolated children. The Pest-kernel boot starts it only where that
+file is not loaded, so it starts once. The root `autoload-dev.files` entry is necessary because modifying a
 dependency's manifest does not change the autoload metadata already in our lock.
 Do not substitute an edit to `vendor/composer/installed.json`.
 
-Each mutant gets a unique temporary JUnit report. An absent, invalid or empty
-report aborts with child diagnostics instead of being scored as a killed mutant.
+With `pest-plugin-mutate-no-test-check.patch`, each mutant gets a unique temporary JUnit
+report. A child that leaves an absent, invalid or empty report is scored untested, unless its
+output, exit status or events log shows that the mutant itself ended the test: a failed test,
+a fatal error in the mutated file, a time or memory limit, a stack overflow, or the code's own
+exit while a test was running. A child that exits 0 without a report is always untested. The
+run goes on and prints the start of an untested child's output.
 Normal completion, timeout and abandoned mutant objects remove the report.
 This check does not distinguish
 every possible infrastructure error from a test error inside a reported testcase;
@@ -54,7 +59,7 @@ inspect error diagnostics during preflight before accepting mutation results.
 `composer test:unit` includes guards for the patched dependency installation.
 The mutation preflight must also prove that original source passes, a deliberate
 mutant fails the expected assertion in an isolated child, and a child that fails
-before reporting tests aborts rather than increasing the killed count. A zero
+before reporting tests is scored untested rather than increasing the killed count. A zero
 mutation count is not a passing preflight.
 
 Retire each repair only when an installable upstream version provides equivalent
