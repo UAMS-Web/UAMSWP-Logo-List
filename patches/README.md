@@ -44,9 +44,11 @@ dependency's manifest does not change the autoload metadata already in our lock.
 Do not substitute an edit to `vendor/composer/installed.json`.
 
 With `pest-plugin-mutate-no-test-check.patch`, each mutant gets a unique temporary JUnit
-report. A child that leaves an absent, invalid or empty report, and whose output does not show
-a failed test, is scored untested, never killed. The run goes on and prints the start of the
-child's output.
+report. A child that leaves an absent, invalid or empty report is scored untested, unless its
+output, exit status or events log shows that the mutant itself ended the test: a failed test,
+a fatal error in the mutated file, a time or memory limit, a stack overflow, or the code's own
+exit while a test was running. A child that exits 0 without a report is always untested. The
+run goes on and prints the start of an untested child's output.
 Normal completion, timeout and abandoned mutant objects remove the report.
 This check does not distinguish
 every possible infrastructure error from a test error inside a reported testcase;
