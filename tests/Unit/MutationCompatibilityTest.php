@@ -41,9 +41,9 @@ it('retains the installed temporary mutation compatibility repairs', function (
         'pestphp/pest-plugin-mutate/src/MutationTest.php',
         "'--log-junit='.\$this->reportPath",
     ],
-    'missing report rejection' => [
+    'run without a test is not a kill' => [
         'pestphp/pest-plugin-mutate/src/MutationTest.php',
-        'Mutation test process did not report any executed tests',
+        'ran no test (exit %s), so it is scored untested.',
     ],
 ]);
 
@@ -95,7 +95,7 @@ it('validates subprocess reports and cleans them on every exit path', function (
     $root = dirname(__DIR__, 2);
     $marker = tempnam(sys_get_temp_dir(), 'logo-report-marker-');
     expect($marker)->not->toBeFalse();
-    $source = $root.'/tests/Fixtures/MutationProbe.php';
+    $source = (string) realpath($root.'/tests/Fixtures/MutationProbe.php');
     $test = new MutationTest(new Mutation(
         new SplFileInfo($source, '', ''),
         'report-control',
@@ -128,19 +128,12 @@ it('validates subprocess reports and cleans them on every exit path', function (
             expect(file_exists($report))->toBeTrue();
             unset($test);
         } else {
-            // Require the expected classification, or rejection before scoring.
-            try {
-                while (! $test->hasFinished()) {
-                    usleep(1000);
-                }
-
-                expect($result)->not->toBeNull();
-                expect($test->result()->value)->toBe($result);
-            } catch (RuntimeException $exception) {
-                expect($result)->toBeNull();
-                expect($exception->getMessage())->toContain('did not report any executed tests');
-                expect($test->result()->value)->toBe('none');
+            // Require the expected classification; a child that ran no test is never a kill.
+            while (! $test->hasFinished()) {
+                usleep(1000);
             }
+
+            expect($test->result()->value)->toBe($result);
 
             $report = file_get_contents($marker);
         }
@@ -154,9 +147,9 @@ it('validates subprocess reports and cleans them on every exit path', function (
         unlink($marker);
     }
 })->with([
-    'crash' => ['crash', null],
-    'malformed' => ['malformed', null],
-    'zero tests' => ['zero tests', null],
+    'crash' => ['crash', 'untested'],
+    'malformed' => ['malformed', 'untested'],
+    'zero tests' => ['zero tests', 'untested'],
     'passing test' => ['passing test', 'untested'],
     'failing test' => ['failing test', 'tested'],
     'timeout' => ['timeout', 'timeout'],

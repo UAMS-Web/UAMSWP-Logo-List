@@ -15,8 +15,10 @@ foreach ($argv as $argument) {
     }
 }
 
-// Exercise cancellation and the runner's real five-second minimum timeout.
-if ($argv[1] === 'abandon' || $argv[1] === 'timeout') {
+// Exercise cancellation and the runner's real five-second minimum timeout. After two timeouts the
+// runner starts the child without the mutation, and scores a timeout only when that run passes.
+$isRetryWithoutMutation = $argv[1] === 'timeout' && getenv('PEST_MUTATION_TESTING') === false;
+if ($argv[1] === 'abandon' || ($argv[1] === 'timeout' && ! $isRetryWithoutMutation)) {
     sleep(30);
     exit(0);
 }
@@ -30,7 +32,7 @@ if ($argv[1] === 'crash') {
 file_put_contents($report, match ($argv[1]) {
     'malformed' => '<not-xml',
     'zero tests' => '<testsuites><testsuite tests="0"/></testsuites>',
-    'passing test' => '<testsuites><testsuite><testcase name="control" assertions="1"/></testsuite></testsuites>',
+    'passing test', 'timeout' => '<testsuites><testsuite><testcase name="control" assertions="1"/></testsuite></testsuites>',
     'failing test' => '<testsuites><testsuite><testcase name="control" assertions="1"><failure>expected failure</failure></testcase></testsuite></testsuites>',
 });
-exit($argv[1] === 'passing test' ? 0 : 1);
+exit($argv[1] === 'passing test' || $isRetryWithoutMutation ? 0 : 1);

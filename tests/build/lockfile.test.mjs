@@ -95,3 +95,29 @@ test('svgo selects through css-select with the overridden css-what', () => {
 
     assert.equal(data, '<svg xmlns="http://www.w3.org/2000/svg"><rect style="stroke:#00f"/><rect/></svg>')
 })
+
+test('package.json overrides domutils for css-select, whose own range stops at 2', () => {
+    assert.equal(manifest.overrides['css-select'].domutils, '^4.1.0')
+})
+
+test('every domutils and postcss-selector-parser the lockfile resolves is at or above its fixed version', () => {
+    for (const [name, fixed] of [['domutils', '4.1.0'], ['postcss-selector-parser', '6.1.6']]) {
+        const versions = Object.entries(lock.packages ?? {})
+            .filter(([path]) => path.endsWith(`node_modules/${name}`))
+            .map(([, entry]) => entry.version)
+
+        assert.ok(versions.length > 0, `the lockfile resolves no ${name}`)
+
+        for (const version of versions) {
+            assert.ok(semver.gte(version, fixed), `${name} ${version} is below ${fixed}`)
+        }
+    }
+})
+
+test('svgo still loads and inlines a style with the overridden domutils', () => {
+    const svgoRequire = createRequire(require.resolve('svgo/package.json', { paths: [root] }))
+    const { optimize } = svgoRequire('svgo')
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > rect{stroke:blue}</style><g><rect/></g><rect/></svg>'
+
+    assert.equal(optimize(svg).data, '<svg xmlns="http://www.w3.org/2000/svg"><rect style="stroke:#00f"/><rect/></svg>')
+})
