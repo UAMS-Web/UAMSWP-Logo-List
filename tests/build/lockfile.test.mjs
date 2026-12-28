@@ -67,6 +67,35 @@ test('the notifier module that calls uuid loads and generates an identifier with
     assert.doesNotThrow(() => notifierRequire('./notifiers/toaster.js'))
 })
 
+test('package.json overrides css-what for css-select, whose own range stops at 5', () => {
+    assert.equal(manifest.overrides['css-select']['css-what'], '^8.1.0')
+})
+
+test('every css-what the lockfile resolves is at or above the fixed 8.1.0', () => {
+    const versions = Object.entries(lock.packages ?? {})
+        .filter(([path]) => path.endsWith('node_modules/css-what'))
+        .map(([, entry]) => entry.version)
+
+    assert.ok(versions.length > 0, 'the lockfile resolves no css-what')
+
+    for (const version of versions) {
+        assert.ok(semver.gte(version, '8.1.0'), `css-what ${version} is below 8.1.0`)
+    }
+})
+
+test('svgo selects through css-select with the overridden css-what', () => {
+    const svgoRequire = createRequire(require.resolve('svgo/package.json', { paths: [root] }))
+    const selectRequire = createRequire(svgoRequire.resolve('css-select/package.json'))
+    const { optimize } = svgoRequire('svgo')
+
+    assert.equal(selectRequire('css-what/package.json').version, '8.1.0')
+
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"><style>g > rect{stroke:blue}</style><g><rect/></g><rect/></svg>'
+    const { data } = optimize(svg)
+
+    assert.equal(data, '<svg xmlns="http://www.w3.org/2000/svg"><rect style="stroke:#00f"/><rect/></svg>')
+})
+
 test('package.json overrides domutils for css-select, whose own range stops at 2', () => {
     assert.equal(manifest.overrides['css-select'].domutils, '^4.1.0')
 })
